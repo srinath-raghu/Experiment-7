@@ -1,0 +1,233 @@
+\documentclass[12pt]{article}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{siunitx}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{array}
+\usepackage{hyperref}
+
+\geometry{a4paper, margin=1in}
+\sisetup{per-mode=symbol}
+
+\title{Experiment E7e: Magnetic Fields in Coils}
+\author{Srinath Raghu - 3790570, Shu Nomura - 3763432 \\ Group: 12 \\ Date: \today}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+This experiment investigates the magnetic field distributions produced by various coil configurations: a long solenoid, a single circular coil, and a pair of circular coils in different arrangements. The goal is to compare experimentally measured magnetic induction \(B\) along the axis of each configuration with theoretical predictions derived from the Biot–Savart law and Ampère's law. The results are used to verify theoretical models, assess measurement accuracy, and understand the homogeneity of magnetic fields in Helmholtz coil arrangements.
+
+\section{Theoretical Background}
+
+\subsection{Magnetic Field of a Finite Solenoid}
+For a solenoid of length \(L\), radius \(R\), and \(N\) turns carrying current \(I\), the axial magnetic field at a distance \(a\) from one end is given by the superposition of contributions from each turn. The magnetic induction \(B_z\) at point \(P\) located a distance \(a\) from the near end is:
+
+\begin{equation}
+B_z(a) = \frac{\mu_0 I n}{2} \left( \frac{a}{\sqrt{R^2 + a^2}} + \frac{L - a}{\sqrt{R^2 + (L - a)^2}} \right)
+\end{equation}
+
+where \(n = N/L\) is the turn density, and \(\mu_0 = 4\pi \times 10^{-7} \, \text{T·m/A}\). This formula is derived by integrating the Biot–Savart law over the solenoid length.
+
+\subsection{Magnetic Field of a Single Circular Coil}
+For a flat circular coil of radius \(R\) and \(N\) turns, the axial magnetic induction at distance \(z\) from the center is:
+
+\begin{equation}
+B(z) = \frac{\mu_0 I N R^2}{2 (z^2 + R^2)^{3/2}}
+\end{equation}
+
+This expression is obtained by summing contributions from all current loops in the coil.
+
+\subsection{Magnetic Field of a Pair of Coils}
+For two identical coils separated by distance \(b\), with equal current direction (Helmholtz configuration), the axial field is the sum of contributions from each coil:
+
+\begin{equation}
+B(z) = \frac{\mu_0 I N R^2}{2} \left[ \frac{1}{\left( R^2 + \left( z - \frac{b}{2} \right)^2 \right)^{3/2}} + \frac{1}{\left( R^2 + \left( z + \frac{b}{2} \right)^2 \right)^{3/2}} \right]
+\end{equation}
+
+When \(b = R\), the field near the center (\(|z| < R/2\)) is nearly uniform—a property exploited in Helmholtz coils.
+
+\section{Experimental Setup and Uncertainties}
+The experiment used the following equipment:
+\begin{itemize}
+    \item Solenoid: \(L = \SI{0.20}{\meter}\), \(R = \SI{0.013}{\meter}\), \(N = 150\), \(I = \SI{1.0}{\ampere}\)
+    \item Single coil: \(R = \SI{0.068}{\meter}\), \(N = 160\), \(I = \SI{1.0}{\ampere}\)
+    \item Pair of coils: same as single coil, but \(N = 320\) total (160 per coil)
+    \item Magnetic field sensor: MLX90393 (MR sensor), range \(\pm \SI{50}{\milli\tesla}\), 16-bit resolution
+    \item Optical bench with riders for positioning
+    \item Laboratory power supply (GwINSTEK GPD-2303S)
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Background Magnetic Field Measurements}
+\begin{tabular}{lc}
+\toprule
+Configuration & Background Field (\si{\micro\tesla}) \\
+\midrule
+Solenoid (Task 1) & \(-26.1\) \\
+Single coil (Task 2) & \(-6.77\) \\
+Pair of coils (Task 3) & \(-1.9\) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Measurement Uncertainties}
+\begin{itemize}
+    \item \textbf{Geometrical constants} (coil length and radius): relative uncertainty \(1.5\%\)
+    \item \textbf{Current measurement}: \(\pm (0.05\% + \SI{3}{\milli\ampere})\) for \(0\)–\(\SI{3}{\ampere}\) DC
+    \item \textbf{Voltage measurement}: \(\pm (0.01\% + \SI{3}{\milli\volt})\) for \(0\)–\(\SI{30}{\volt}\) DC
+    \item \textbf{Position measurement}: ruler scale with \(\sim \SI{1}{\milli\meter}\) resolution
+    \item \textbf{Magnetic field sensor}: resolution \(\sim \SI{1.5}{\micro\tesla}\) (16-bit at \(\pm \SI{50}{\milli\tesla}\) range)
+\end{itemize}
+
+\section{Data Analysis Method}
+The experimental data was collected using a magnetic field sensor connected to an Arduino and recorded via serial communication. The data analysis was performed using Python with the following steps:
+
+\subsection{Data Processing}
+\begin{enumerate}
+    \item \textbf{Data Loading}: Raw data was loaded from Excel files containing position and magnetic field measurements for each configuration.
+    \item \textbf{Background Subtraction}: The appropriate background field (see Table 1) was subtracted from all measured values.
+    \item \textbf{Position Conversion}: All position measurements were converted from centimeters to meters for theoretical calculations.
+    \item \textbf{Center Alignment}: For the single coil and coil pairs, the data was shifted so that the maximum field value corresponds to position zero (center of the coil(s)).
+    \item \textbf{Data Cleaning}: Missing values (NaN) were removed from the datasets.
+\end{enumerate}
+
+\subsection{Theoretical Calculations}
+Theoretical values were calculated using the formulae in Section 2 with the following steps:
+\begin{enumerate}
+    \item \textbf{Solenoid}: Used Equation (1) with parameters \(L = \SI{0.20}{\meter}\), \(R = \SI{0.013}{\meter}\), \(N = 150\), \(I = \SI{1.0}{\ampere}\).
+    \item \textbf{Single Coil}: Used Equation (2) with \(R = \SI{0.068}{\meter}\), \(N = 160\), \(I = \SI{1.0}{\ampere}\).
+    \item \textbf{Coil Pairs}: Used Equation (3) with \(R = \SI{0.068}{\meter}\), total \(N = 320\) (160 per coil), \(I = \SI{1.0}{\ampere}\), and separations \(b = 0.5R, R, 2R\).
+\end{enumerate}
+
+\subsection{Plot Generation and Value Extraction}
+\begin{enumerate}
+    \item \textbf{Plotting}: Both measured and theoretical values were plotted against position using matplotlib.
+    \item \textbf{Key Value Extraction}: Central values (at position zero) were extracted using numpy's argmin/argmax functions to find indices closest to the center.
+    \item \textbf{Error Calculation}: Absolute and relative errors were calculated as:
+    \[
+    \text{Absolute Error} = |B_{\text{measured}} - B_{\text{theoretical}}|
+    \]
+    \[
+    \text{Relative Error (\%)} = \frac{|B_{\text{measured}} - B_{\text{theoretical}}|}{B_{\text{theoretical}}} \times 100\%
+    \]
+    \item \textbf{Plot Saving}: All plots were saved as PNG files with 300 DPI resolution for inclusion in this report.
+\end{enumerate}
+
+\section{Tasks and Results}
+
+\subsection{Task 1: Magnetic Field of a Solenoid}
+The axial field \(B(z)\) was measured along the solenoid length and corrected for background. The theoretical curve was computed using Eq. (1). Results at the center (\(z = \SI{10}{\centi\meter}\)):
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcc}
+\toprule
+& Value (\si{\micro\tesla}) & Error (\si{\micro\tesla}) \\
+\midrule
+Measured (corrected) & 1157.1 & \\
+Theoretical & 934.6 & \\
+Absolute Error & & 222.5 \\
+Relative Error & & 23.8\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{task1_solenoid.png}
+\caption{Measured and theoretical magnetic field along the solenoid axis.}
+\end{figure}
+
+\subsubsection{Error Analysis (Task 1)}
+The difference between measured and theoretical values is significant (\(\sim 24\%\)). Possible reasons include:
+\begin{itemize}
+    \item Imperfect alignment of the sensor along the axis
+    \item Background field variation during measurement
+    \item Slight deviations from the ideal solenoid geometry (e.g., winding irregularities)
+    \item Sensor calibration factor not applied (theoretical formula assumes ideal conditions)
+\end{itemize}
+The geometrical uncertainty (\(1.5\%\)) and current uncertainty (\(0.35\%\)) alone cannot explain the discrepancy.
+
+\subsection{Task 2: Magnetic Field of a Single Coil}
+The axial field of a single coil was measured and compared with Eq. (2). At the coil center (\(z = 0\)):
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcc}
+\toprule
+& Value (\si{\micro\tesla}) & Error (\si{\micro\tesla}) \\
+\midrule
+Measured (corrected) & 1671.2 & \\
+Theoretical & 1478.4 & \\
+Absolute Error & & 192.8 \\
+Relative Error & & 13.0\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{task2_single_coil.png}
+\caption{Measured and theoretical magnetic field along the axis of a single coil.}
+\end{figure}
+
+\subsubsection{Error Analysis (Task 2)}
+The error is smaller than for the solenoid but still notable. Possible causes:
+\begin{itemize}
+    \item Slight off-axis positioning of the sensor
+    \item Background field subtraction uncertainty
+    \item Finite thickness of the coil windings (the model assumes an infinitely thin coil)
+    \item Small errors in the measured coil radius (\(R = \SI{68}{\milli\meter}\))
+\end{itemize}
+
+\subsection{Task 3: Magnetic Field of a Pair of Coils}
+Three configurations were tested: \(b = 0.5R\), \(b = R\) (Helmholtz), and \(b = 2R\). The theoretical curves were calculated using Eq. (3). Results at the center (\(z = 0\)):
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccc}
+\toprule
+Configuration & Measured (\si{\micro\tesla}) & Theoretical (\si{\micro\tesla}) & Error (\si{\micro\tesla}) \\
+\midrule
+\(b = 0.5R\) & 5302.0 & 5399.5 & 97.5 (1.8\%) \\
+\(b = R\) (Helmholtz) & 4362.5 & 4231.4 & 131.1 (3.1\%) \\
+\(b = 2R\) & 2260.6 & 2090.8 & 169.8 (8.1\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{task3_pair_coils.png}
+\caption{Magnetic field along the axis for three coil-pair configurations.}
+\end{figure}
+
+\subsubsection{Error Analysis (Task 3)}
+\begin{itemize}
+    \item \textbf{\(b = 0.5R\)}: Very good agreement (1.8\% error), likely due to stronger field and better signal-to-noise ratio.
+    \item \textbf{Helmholtz (\(b = R\))}: Slightly higher error (3.1\%), but field uniformity is good as expected.
+    \item \textbf{\(b = 2R\)}: Larger error (8.1\%) because the field is weaker and more sensitive to positioning errors.
+\end{itemize}
+The main uncertainties come from:
+\begin{itemize}
+    \item Coil separation \(b\) setting (mechanical adjustment)
+    \item Sensor positioning along the axis
+    \item Small asymmetries between the two coils
+\end{itemize}
+
+\section{Conclusion}
+The experiment successfully measured the magnetic field distributions for a solenoid, a single coil, and pairs of coils in three configurations. Theoretical predictions agree reasonably well with measurements, particularly for coil pairs where errors are below \(5\%\) for Helmholtz and near-Helmholtz arrangements. The Helmholtz condition (\(b = R\)) indeed produces a nearly uniform field near the center, as expected. The larger errors in the solenoid and single coil suggest that alignment and calibration are critical. Improvements could involve more precise sensor calibration, better background field compensation, and averaging multiple measurements. The results confirm the validity of the Biot–Savart law and Ampère's law for calculating magnetic fields of current-carrying coils.
+
+\section*{References}
+\begin{enumerate}
+    \item \textbf{E07e Magnetic Fields in Coils Experiment Manual}, Physikalisches Praktikum, 2025.
+\end{enumerate}
+
+\end{document}
